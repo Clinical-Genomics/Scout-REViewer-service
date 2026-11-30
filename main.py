@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from typing import Literal
 
@@ -51,15 +52,20 @@ class Reviewer(BaseModel):
     locus: str = Field(pattern=r"^[^/\\-][^/\\]*$", description="Locus/repeat id in the catalog")
 
 
+def reviewer_svg(data, file_id, files):
+    """Run REViewer and return its svg. Blocks for the whole run: call in a worker thread."""
+    path_to_svg = generate_svg(data, file_id, files)
+    modify_svg(path_to_svg)
+    return get_svg_as_string(path_to_svg)
+
+
 @app.post("/reviewer", response_class=PlainTextResponse, tags=["reviewer"])
 async def reviewer(request_data: Reviewer):
     file_id = str(uuid.uuid4())
     data = request_data.model_dump()
     try:
         files = await get_files(data, file_id)
-        path_to_svg = generate_svg(data, file_id, files)
-        modify_svg(path_to_svg)
-        return get_svg_as_string(path_to_svg)
+        return await asyncio.to_thread(reviewer_svg, data, file_id, files)
     finally:
         await remove_files(file_id)
 
@@ -76,18 +82,22 @@ class Trgt(Reviewer):
     squished: bool = Field(False, description="trgt plot --squished: a more compact plot.")
 
 
+def trgt_svg(data, file_id, files):
+    """Run trgt plot and return its svg. Blocks for the whole run: call in a worker thread."""
+    return get_svg_as_string(generate_trgt_svg(data, file_id, files))
+
+
 @app.post("/trgt", response_class=PlainTextResponse, tags=["trgt"])
 async def trgt(request_data: Trgt):
     file_id = str(uuid.uuid4())
     data = request_data.model_dump()
     try:
         files = await get_files(data, file_id)
-        path_to_svg = generate_trgt_svg(data, file_id, files)
-        return get_svg_as_string(path_to_svg)
+        return await asyncio.to_thread(trgt_svg, data, file_id, files)
     finally:
         await remove_files(file_id)
 
 
 @app.get("/version", response_class=PlainTextResponse, tags=["version"])
 async def version():
-    return get_versions()
+    return await asyncio.to_thread(get_versions)
