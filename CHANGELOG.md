@@ -20,6 +20,7 @@ About changelog [here](https://keepachangelog.com/en/1.1.0/)
 - `/trgt` requests without a catalog used the REViewer catalog instead of `TRGT_CATALOG_PATH`
 - A locus with path separators could make REViewer/trgt write outside the request scratch dir: the locus is now validated, and trgt writes to a fixed file name
 - REViewer/trgt runs blocked the event loop, so the service handled one request at a time and even `/` waited for a running plot: the tools now run in worker threads
+- Site settings in a `.env` mounted at `/Scout-REViewer-service/.env`, the image's working directory before this release, were ignored by the new image: they are read again, ahead of the image's `/app/.env` defaults
 
 ## [0.2]
 ### Added

@@ -13,6 +13,7 @@ import service.utils.settings as settings
 client = TestClient(main.app)
 
 KEY = "SRS_TEST_SETTING"
+OTHER_KEY = "SRS_OTHER_TEST_SETTING"
 
 
 def reload_settings_from_dotenv(monkeypatch, tmp_path, content):
@@ -42,6 +43,36 @@ def test_environment_overrides_dotenv_file(monkeypatch, tmp_path):
 
     # THEN the environment wins
     assert settings.get_setting(KEY) == "from_env"
+
+
+def test_legacy_mounted_dotenv_overrides_image_defaults(monkeypatch, tmp_path):
+    # GIVEN a site .env mounted at the pre-0.3 location and the image's own .env defaults
+    monkeypatch.delenv(KEY, raising=False)
+    monkeypatch.delenv(OTHER_KEY, raising=False)
+    legacy = tmp_path / "legacy.env"
+    legacy.write_text(f"{KEY}=from_site\n")
+    image_defaults = tmp_path / "image.env"
+    image_defaults.write_text(f"{KEY}=from_image\n{OTHER_KEY}=from_image\n")
+
+    # WHEN loading settings
+    settings.load_settings((str(legacy), str(image_defaults)))
+
+    # THEN the mounted site file wins, and the image defaults fill in the rest
+    assert settings.get_setting(KEY) == "from_site"
+    assert settings.get_setting(OTHER_KEY) == "from_image"
+    monkeypatch.delenv(KEY)
+    monkeypatch.delenv(OTHER_KEY)
+
+
+def test_missing_dotenv_files_are_skipped(monkeypatch, tmp_path):
+    # GIVEN no .env files
+    monkeypatch.delenv(KEY, raising=False)
+
+    # WHEN loading settings
+    settings.load_settings((str(tmp_path / "missing.env"), str(tmp_path / "also_missing.env")))
+
+    # THEN the setting is simply unset
+    assert settings.get_setting(KEY) is None
 
 
 def test_trgt_without_catalog_uses_trgt_catalog(monkeypatch, tmp_path):
