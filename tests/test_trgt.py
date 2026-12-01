@@ -65,7 +65,9 @@ def fake_trgt(monkeypatch):
     return commands
 
 
-FAKE_SVG = '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="774" height="549"></svg>'
+FAKE_SVG = (
+    '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="774" height="549"></svg>'
+)
 
 FAKE_REQUEST = {
     "reads": "/data/sample.spanning.bam",
