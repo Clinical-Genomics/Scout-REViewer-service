@@ -4,7 +4,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 About changelog [here](https://keepachangelog.com/en/1.1.0/)
 
-## [unreleased]
+## [0.3]
 ### Added
 - `/trgt` plot options `plot_type` (allele/waterfall), `show` (motifs/meth) and `squished`, passed on to `trgt plot`
 - trgt integration tests on the trgt repository example, run in CI with the pinned trgt binary
