@@ -14,6 +14,7 @@ About changelog [here](https://keepachangelog.com/en/1.1.0/)
 - Updated GitHub Actions versions; lint and test with uv on pull requests
 - REViewer integration tests run in CI with the pinned REViewer binary and a small stub GRCh37 reference; expected SVG regenerated for REViewer v0.2.7
 - Settings are read from environment variables, with `.env` values as defaults, so compose `env_file` and `docker run -e` now work
+- trgt plots get a `viewBox`, like REViewer plots, so they can be scaled to fit a page
 ### Fixed
 - Documentation for trgt endpoint
 - Temporary files left in `tmp_data`: REViewer metrics/phasing outputs, trgt plots, and everything from failed requests. Each request now uses its own scratch directory, removed when the request finishes

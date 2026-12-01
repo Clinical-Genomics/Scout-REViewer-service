@@ -1,8 +1,8 @@
 import xml.etree.ElementTree as ET
 
 # This adds the viewBox attribute to allow for dynamic scaling when the SVG is
-# added to HTML pages. This will make the generated SVG diverge from the output
-# of running REViewer directly. It's however probably an oversight to not have
+# added to HTML pages, for both REViewer and trgt plots. This will make the generated
+# SVG diverge from the output of running the tools directly. It's however probably an oversight to not have
 # a viewBox in the first place.
 
 # A possible performance improvement would be to not do a write here and instead
@@ -10,8 +10,11 @@ import xml.etree.ElementTree as ET
 
 
 def add_viewbox_to_svg(root):
-    width = root.attrib["width"]
-    height = root.attrib["height"]
+    """Add a viewBox matching the svg size, unless it has one already or no size to base it on."""
+    width = root.attrib.get("width")
+    height = root.attrib.get("height")
+    if "viewBox" in root.attrib or not width or not height:
+        return
     root.set("viewBox", f"0 0 {width} {height}")
 
 

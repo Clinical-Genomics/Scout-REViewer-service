@@ -84,7 +84,9 @@ class Trgt(Reviewer):
 
 def trgt_svg(data, file_id, files):
     """Run trgt plot and return its svg. Blocks for the whole run: call in a worker thread."""
-    return get_svg_as_string(generate_trgt_svg(data, file_id, files))
+    path_to_svg = generate_trgt_svg(data, file_id, files)
+    modify_svg(path_to_svg)
+    return get_svg_as_string(path_to_svg)
 
 
 @app.post("/trgt", response_class=PlainTextResponse, tags=["trgt"])

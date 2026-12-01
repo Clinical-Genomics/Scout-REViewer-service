@@ -58,12 +58,16 @@ def fake_trgt(monkeypatch):
     def run(cmd, **kwargs):
         commands.append(cmd)
         with open(cmd[cmd.index("--image") + 1], "w") as handle:
-            handle.write("<svg></svg>")
+            handle.write(FAKE_SVG)
         return subprocess.CompletedProcess(cmd, 0, stdout=b"")
 
     monkeypatch.setattr(service.generate_svg.subprocess, "run", run)
     return commands
 
+
+FAKE_SVG = (
+    '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="774" height="549"></svg>'
+)
 
 FAKE_REQUEST = {
     "reads": "/data/sample.spanning.bam",
@@ -85,6 +89,16 @@ def test_trgt_default_plot_options(fake_trgt):
     assert cmd[cmd.index("--plot-type") + 1] == "allele"
     assert cmd[cmd.index("--show") + 1] == "motifs"
     assert "--squished" not in cmd
+
+
+def test_trgt_svg_gets_viewbox(fake_trgt):
+    # WHEN requesting a trgt plot, from a trgt that writes an svg with a size but no viewBox
+    res = client.post("/trgt", json=FAKE_REQUEST)
+
+    # THEN the returned svg has a viewBox matching its size, so it can be scaled on a page
+    assert res.status_code == 200
+    assert 'viewBox="0 0 774 549"' in res.text
+    assert 'width="774" height="549"' in res.text
 
 
 def test_trgt_plot_options_are_passed_on(fake_trgt):
@@ -178,6 +192,8 @@ def test_trgt_plot_types(trgt_example, trgt_settings):
     # THEN the default is the allele plot, and the waterfall plot differs from it
     assert default == allele
     assert waterfall != allele
+    # THEN both plots can be scaled on a page
+    assert all("viewBox=" in svg for svg in [allele, waterfall])
 
 
 @requires_trgt
