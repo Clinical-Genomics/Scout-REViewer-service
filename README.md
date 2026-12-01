@@ -35,6 +35,10 @@ TRGT_REF_PATH=/host_data/<reference_file_in_the_host_data_folder>.fasta
 TRGT_CATALOG_PATH=/host_data/<trgt_repeat_catalog_in_the_host_data_folder>.bed
 ```
 
+A site `.env` file mounted at `/Scout-REViewer-service/.env`, where it went before
+0.3, is still read, and its values take precedence over the image's `/app/.env`
+defaults. Environment variables take precedence over both.
+
 `HOST_DATA` is the host folder mounted (read-only) at `/host_data` in the
 container. The reference and catalog paths are used when a request does not
 provide its own. `REV_CATALOG_PATH` can point to a custom file in the
