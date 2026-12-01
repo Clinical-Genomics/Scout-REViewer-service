@@ -11,14 +11,6 @@ from service.utils.get_tmp_data_path import get_tmp_data_path
 
 client = TestClient(app)
 
-REQUEST = {
-    "reads": "/data/reads.bam",
-    "reads_index": "/data/reads.bam.bai",
-    "vcf": "/data/calls.vcf",
-    "catalog": "/data/catalog",
-    "reference": "/data/reference.fasta",
-}
-
 
 @pytest.fixture
 def fake_tool(monkeypatch):
@@ -42,9 +34,9 @@ def fake_tool(monkeypatch):
 
 @pytest.mark.parametrize("endpoint", ["/reviewer", "/trgt"])
 @pytest.mark.parametrize("locus", ["../../evil", "a/b", "a\\b", "-h", ""])
-def test_unsafe_locus_is_rejected(fake_tool, endpoint, locus):
+def test_unsafe_locus_is_rejected(fake_tool, local_inputs, endpoint, locus):
     # WHEN requesting a plot for a locus with a path separator or a leading "-"
-    res = client.post(endpoint, json={**REQUEST, "locus": locus})
+    res = client.post(endpoint, json={**local_inputs, "locus": locus})
 
     # THEN the request is rejected without running the tool
     assert res.status_code == 422
@@ -53,9 +45,9 @@ def test_unsafe_locus_is_rejected(fake_tool, endpoint, locus):
 
 @pytest.mark.parametrize("endpoint", ["/reviewer", "/trgt"])
 @pytest.mark.parametrize("locus", ["TCF4", "C9ORF72", "chr4_3074876_3074968", "DMD.1", "ATXN8OS-1"])
-def test_catalog_locus_ids_are_accepted(fake_tool, endpoint, locus):
+def test_catalog_locus_ids_are_accepted(fake_tool, local_inputs, endpoint, locus):
     # WHEN requesting a plot for a typical catalog locus id
-    res = client.post(endpoint, json={**REQUEST, "locus": locus})
+    res = client.post(endpoint, json={**local_inputs, "locus": locus})
 
     # THEN the plot is made
     assert res.status_code == 200
@@ -67,9 +59,9 @@ def test_catalog_locus_ids_are_accepted(fake_tool, endpoint, locus):
     )
 
 
-def test_trgt_output_file_does_not_use_locus(fake_tool):
+def test_trgt_output_file_does_not_use_locus(fake_tool, local_inputs):
     # WHEN requesting a trgt plot
-    res = client.post("/trgt", json={**REQUEST, "locus": "TR1"})
+    res = client.post("/trgt", json={**local_inputs, "locus": "TR1"})
 
     # THEN trgt writes to a fixed file name in the request scratch dir
     assert res.status_code == 200

@@ -4,6 +4,13 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 About changelog [here](https://keepachangelog.com/en/1.1.0/)
 
+## [unreleased]
+### Added
+- Failed requests answer with a message: tool failures with the end of REViewer's or trgt's error output, which is now also logged
+- Input files are checked before a tool runs: missing, unreadable or empty files, failed downloads and unset or missing default catalog/reference give a 422 or 500 with all problems listed
+### Fixed
+- A download that failed, e.g. with HTTP 404, was saved as the input file and passed on to the tool
+
 ## [0.3]
 ### Added
 - `/trgt` plot options `plot_type` (allele/waterfall), `show` (motifs/meth) and `squished`, passed on to `trgt plot`

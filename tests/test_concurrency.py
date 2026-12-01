@@ -16,15 +16,6 @@ from main import app
 
 TIMEOUT = 5
 
-REQUEST = {
-    "reads": "/data/reads.bam",
-    "reads_index": "/data/reads.bam.bai",
-    "vcf": "/data/variants.vcf",
-    "reference": "/data/reference.fasta",
-    "catalog": "/data/catalog",
-    "locus": "TR1",
-}
-
 
 def output_svg(cmd):
     """The svg file a faked REViewer or trgt command should write."""
@@ -56,19 +47,20 @@ async def post_all(requests):
 
 
 @pytest.mark.parametrize("path", ["/reviewer", "/trgt"])
-def test_tool_calls_run_concurrently(fake_tool, path):
+def test_tool_calls_run_concurrently(fake_tool, local_inputs, path):
     # GIVEN tool calls that each wait until two of them are running
     barrier = threading.Barrier(2, timeout=TIMEOUT)
     fake_tool.append(barrier.wait)
 
     # WHEN sending two requests at the same time
-    responses = asyncio.run(post_all([(path, REQUEST), (path, REQUEST)]))
+    request = {**local_inputs, "locus": "TR1"}
+    responses = asyncio.run(post_all([(path, request), (path, request)]))
 
     # THEN both tool calls ran at the same time and both requests succeed
     assert [res.status_code for res in responses] == [200, 200]
 
 
-def test_root_answers_during_tool_call(fake_tool):
+def test_root_answers_during_tool_call(fake_tool, local_inputs):
     # GIVEN a trgt call that runs until the root endpoint has answered
     tool_started = threading.Event()
     root_answered = threading.Event()
@@ -83,7 +75,7 @@ def test_root_answers_during_tool_call(fake_tool):
     async def plot_and_check_root():
         transport = httpx2.ASGITransport(app=app)
         async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
-            plot = asyncio.create_task(client.post("/trgt", json=REQUEST))
+            plot = asyncio.create_task(client.post("/trgt", json={**local_inputs, "locus": "TR1"}))
             assert await asyncio.to_thread(tool_started.wait, TIMEOUT)
             root = await client.get("/")
             root_answered.set()

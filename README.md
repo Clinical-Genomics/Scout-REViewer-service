@@ -178,6 +178,21 @@ Optional plot options are passed on to `trgt plot`:
 For example, add `"plot_type": "waterfall", "squished": true` to the request
 above for a compact waterfall plot. Other values are rejected with status 422.
 
+#### Errors
+
+A successful request answers with status 200 and the SVG as text. A failed request
+answers with a JSON body `{"detail": <message>}`, saying what went wrong:
+
+| Status | Cause | Example `detail` |
+|---|---|---|
+| 422 | Invalid request fields | FastAPI's list of validation errors |
+| 422 | An input file in the request is missing, unreadable or empty, or could not be downloaded | `reads file not found: /path/x.bam; VCF file empty: /path/x.vcf` |
+| 500 | A service default (`REV_CATALOG_PATH`, `TRGT_REF_PATH`, ...) is not set or points to a missing file, or a tool can't be started | `no reference given, and service setting TRGT_REF_PATH is not set` |
+| 500 | REViewer or trgt failed, or made no plot: the end of the tool's error output | `trgt failed with exit code 1:` followed by `[ERROR] - Unable to find locus NOPE` |
+
+All input files are checked before a tool runs, and all problems found are listed in
+the message. Download urls are shown without their query string.
+
 #### Docs
 
 Automatically generated API docs can be accessed at
