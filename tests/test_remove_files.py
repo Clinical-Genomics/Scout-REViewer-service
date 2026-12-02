@@ -53,13 +53,9 @@ def request_dirs():
     "endpoint, generator", [("/reviewer", "generate_svg"), ("/trgt", "generate_trgt_svg")]
 )
 @pytest.mark.parametrize("tool, status", [(fake_tool_output, 200), (failing_tool, 500)])
-def test_endpoint_cleans_up(monkeypatch, tmp_path, endpoint, generator, tool, status):
+def test_endpoint_cleans_up(monkeypatch, local_inputs, endpoint, generator, tool, status):
     # GIVEN local input files, which must not be removed
-    inputs = {}
-    for key in ["reads", "reads_index", "vcf", "catalog"]:
-        local_file = tmp_path / key
-        local_file.write_text("data")
-        inputs[key] = str(local_file)
+    inputs = local_inputs
     monkeypatch.setattr(main, generator, tool)
     before = request_dirs()
 

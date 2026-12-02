@@ -75,15 +75,13 @@ def test_missing_dotenv_files_are_skipped(monkeypatch, tmp_path):
     assert settings.get_setting(KEY) is None
 
 
-def test_trgt_without_catalog_uses_trgt_catalog(monkeypatch, tmp_path):
+def test_trgt_without_catalog_uses_trgt_catalog(monkeypatch, tmp_path, local_inputs):
     # GIVEN separate default catalogs for REViewer and trgt, and a request without catalog
-    monkeypatch.setenv("REV_CATALOG_PATH", "/defaults/reviewer_catalog.json")
-    monkeypatch.setenv("TRGT_CATALOG_PATH", "/defaults/trgt_repeats.bed")
-    monkeypatch.setenv("TRGT_PATH", "trgt")
-    inputs = {}
-    for key in ["reads", "reads_index", "vcf"]:
-        (tmp_path / key).write_text("data")
-        inputs[key] = str(tmp_path / key)
+    for name in ["reviewer_catalog.json", "trgt_repeats.bed"]:
+        (tmp_path / name).write_text("data")
+    monkeypatch.setenv("REV_CATALOG_PATH", str(tmp_path / "reviewer_catalog.json"))
+    monkeypatch.setenv("TRGT_CATALOG_PATH", str(tmp_path / "trgt_repeats.bed"))
+    inputs = {key: path for key, path in local_inputs.items() if key != "catalog"}
 
     commands = []
 
@@ -101,5 +99,5 @@ def test_trgt_without_catalog_uses_trgt_catalog(monkeypatch, tmp_path):
     # THEN trgt gets the trgt catalog, not the REViewer one
     assert res.status_code == 200
     cmd = commands[0]
-    assert cmd[cmd.index("--repeats") + 1] == "/defaults/trgt_repeats.bed"
+    assert cmd[cmd.index("--repeats") + 1] == str(tmp_path / "trgt_repeats.bed")
     assert os.path.isfile(inputs["reads"])

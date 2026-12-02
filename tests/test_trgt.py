@@ -69,19 +69,15 @@ FAKE_SVG = (
     '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="774" height="549"></svg>'
 )
 
-FAKE_REQUEST = {
-    "reads": "/data/sample.spanning.bam",
-    "reads_index": "/data/sample.spanning.bam.bai",
-    "vcf": "/data/sample.vcf.gz",
-    "reference": "/data/reference.fasta",
-    "catalog": "/data/repeat.bed",
-    "locus": "TR1",
-}
+
+@pytest.fixture
+def fake_request(local_inputs):
+    return {**local_inputs, "locus": "TR1"}
 
 
-def test_trgt_default_plot_options(fake_trgt):
+def test_trgt_default_plot_options(fake_trgt, fake_request):
     # WHEN requesting a trgt plot without plot options
-    res = client.post("/trgt", json=FAKE_REQUEST)
+    res = client.post("/trgt", json=fake_request)
 
     # THEN trgt is asked for its default allele plot with motifs, not squished
     assert res.status_code == 200
@@ -91,9 +87,9 @@ def test_trgt_default_plot_options(fake_trgt):
     assert "--squished" not in cmd
 
 
-def test_trgt_svg_gets_viewbox(fake_trgt):
+def test_trgt_svg_gets_viewbox(fake_trgt, fake_request):
     # WHEN requesting a trgt plot, from a trgt that writes an svg with a size but no viewBox
-    res = client.post("/trgt", json=FAKE_REQUEST)
+    res = client.post("/trgt", json=fake_request)
 
     # THEN the returned svg has a viewBox matching its size, so it can be scaled on a page
     assert res.status_code == 200
@@ -101,11 +97,11 @@ def test_trgt_svg_gets_viewbox(fake_trgt):
     assert 'width="774" height="549"' in res.text
 
 
-def test_trgt_plot_options_are_passed_on(fake_trgt):
+def test_trgt_plot_options_are_passed_on(fake_trgt, fake_request):
     # WHEN requesting a squished waterfall plot showing methylation
     res = client.post(
         "/trgt",
-        json={**FAKE_REQUEST, "plot_type": "waterfall", "show": "meth", "squished": True},
+        json={**fake_request, "plot_type": "waterfall", "show": "meth", "squished": True},
     )
 
     # THEN the options are passed on to trgt plot
@@ -119,9 +115,9 @@ def test_trgt_plot_options_are_passed_on(fake_trgt):
 @pytest.mark.parametrize(
     "option", [{"plot_type": "--image=/tmp/x.svg"}, {"show": "everything"}, {"squished": "a lot"}]
 )
-def test_trgt_invalid_plot_options_are_rejected(fake_trgt, option):
+def test_trgt_invalid_plot_options_are_rejected(fake_trgt, fake_request, option):
     # WHEN requesting a plot with an unknown option value
-    res = client.post("/trgt", json={**FAKE_REQUEST, **option})
+    res = client.post("/trgt", json={**fake_request, **option})
 
     # THEN the request is rejected without running trgt
     assert res.status_code == 422
