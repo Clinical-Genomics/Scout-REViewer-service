@@ -4,7 +4,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 
 About changelog [here](https://keepachangelog.com/en/1.1.0/)
 
-## [unreleased]
+## [0.4]
 ### Added
 - Failed requests answer with a message: tool failures with the end of REViewer's or trgt's error output, which is now also logged
 - Input files are checked before a tool runs: missing, unreadable or empty files, failed downloads and unset or missing default catalog/reference give a 422 or 500 with all problems listed
